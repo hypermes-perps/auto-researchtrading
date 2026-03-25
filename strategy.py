@@ -1,13 +1,12 @@
 """
-Exp10: Surgical improvements on exp8 (5.533).
+Exp15: Focus on signal quality from exp13 (7.758).
 
-Small targeted changes:
-1. Lower RSI thresholds (53/47 instead of 55/45) — more trades, less filtering
-2. Increase pyramid size from 0.5 to 0.6 of base
-3. Lower take-profit from 0.06 to 0.07 (let winners run slightly more)
-4. Add mean-reversion exit: close position when RSI overshoots in our direction
-   (RSI > 75 for longs, < 25 for shorts — mean reversion is coming)
-5. Slightly higher FUNDING_BOOST (0.35)
+Key insight: turnover penalty is binding. Need fewer, higher-quality trades.
+Changes:
+1. Require 4/5 signals instead of 3/5 (higher conviction entries)
+2. Add re-entry cooldown (don't re-enter same symbol within 6 bars)
+3. Wider take-profit 0.08 (hold longer, fewer exits)
+4. Keep position at 0.16 (sweet spot from exp13)
 """
 
 import numpy as np
@@ -25,27 +24,34 @@ EMA_SLOW = 26
 RSI_PERIOD = 14
 RSI_BULL = 53
 RSI_BEAR = 47
-RSI_OVERBOUGHT = 75
-RSI_OVERSOLD = 25
+RSI_OVERBOUGHT = 70
+RSI_OVERSOLD = 30
+
+MACD_FAST = 12
+MACD_SLOW = 26
+MACD_SIGNAL = 9
 
 FUNDING_LOOKBACK = 24
-FUNDING_BOOST = 0.35
-BASE_POSITION_PCT = 0.14
+FUNDING_BOOST = 0.25
+BASE_POSITION_PCT = 0.16
 VOL_LOOKBACK = 48
 TARGET_VOL = 0.015
 ATR_LOOKBACK = 24
-ATR_STOP_MULT = 3.5
-TAKE_PROFIT_PCT = 0.07
+ATR_STOP_MULT = 4.0
+TAKE_PROFIT_PCT = 0.08
 BASE_THRESHOLD = 0.012
 BTC_OPPOSE_THRESHOLD = -0.01
 
-PYRAMID_THRESHOLD = 0.02
-PYRAMID_SIZE = 0.6
+PYRAMID_THRESHOLD = 0.015
+PYRAMID_SIZE = 0.7
 CORR_LOOKBACK = 72
 HIGH_CORR_THRESHOLD = 0.85
 
 DD_REDUCE_THRESHOLD = 0.04
 DD_REDUCE_SCALE = 0.5
+
+COOLDOWN_BARS = 6
+MIN_VOTES = 4  # out of 5
 
 def ema(values, span):
     alpha = 2.0 / (span + 1)
@@ -74,6 +80,8 @@ class Strategy:
         self.btc_momentum = 0.0
         self.pyramided = {}
         self.peak_equity = 100000.0
+        self.exit_bar = {}  # track when we last exited
+        self.bar_count = 0
 
     def _calc_atr(self, history, lookback):
         if len(history) < lookback + 1:
@@ -105,9 +113,19 @@ class Strategy:
         corr = np.corrcoef(btc_rets, eth_rets)[0, 1]
         return corr if not np.isnan(corr) else 0.5
 
+    def _calc_macd(self, closes):
+        if len(closes) < MACD_SLOW + MACD_SIGNAL + 5:
+            return 0.0
+        fast_ema = ema(closes[-(MACD_SLOW + MACD_SIGNAL + 5):], MACD_FAST)
+        slow_ema = ema(closes[-(MACD_SLOW + MACD_SIGNAL + 5):], MACD_SLOW)
+        macd_line = fast_ema - slow_ema
+        signal_line = ema(macd_line, MACD_SIGNAL)
+        return macd_line[-1] - signal_line[-1]
+
     def on_bar(self, bar_data, portfolio):
         signals = []
         equity = portfolio.equity if portfolio.equity > 0 else portfolio.cash
+        self.bar_count += 1
 
         self.peak_equity = max(self.peak_equity, equity)
         current_dd = (self.peak_equity - equity) / self.peak_equity
@@ -126,7 +144,7 @@ class Strategy:
             if symbol not in bar_data:
                 continue
             bd = bar_data[symbol]
-            if len(bd.history) < max(LONG_WINDOW, EMA_SLOW) + 1:
+            if len(bd.history) < max(LONG_WINDOW, EMA_SLOW, MACD_SLOW + MACD_SIGNAL + 5) + 1:
                 continue
 
             closes = bd.history["close"].values
@@ -156,18 +174,25 @@ class Strategy:
             rsi_bull = rsi > RSI_BULL
             rsi_bear = rsi < RSI_BEAR
 
-            bull_votes = sum([mom_bull, vshort_bull, ema_bull, rsi_bull])
-            bear_votes = sum([mom_bear, vshort_bear, ema_bear, rsi_bear])
+            macd_hist = self._calc_macd(closes)
+            macd_bull = macd_hist > 0
+            macd_bear = macd_hist < 0
+
+            bull_votes = sum([mom_bull, vshort_bull, ema_bull, rsi_bull, macd_bull])
+            bear_votes = sum([mom_bear, vshort_bear, ema_bear, rsi_bear, macd_bear])
 
             btc_confirm = True
             if symbol != "BTC":
-                if bull_votes >= 3 and self.btc_momentum < BTC_OPPOSE_THRESHOLD:
+                if bull_votes >= MIN_VOTES and self.btc_momentum < BTC_OPPOSE_THRESHOLD:
                     btc_confirm = False
-                if bear_votes >= 3 and self.btc_momentum > -BTC_OPPOSE_THRESHOLD:
+                if bear_votes >= MIN_VOTES and self.btc_momentum > -BTC_OPPOSE_THRESHOLD:
                     btc_confirm = False
 
-            bullish = bull_votes >= 3 and btc_confirm
-            bearish = bear_votes >= 3 and btc_confirm
+            bullish = bull_votes >= MIN_VOTES and btc_confirm
+            bearish = bear_votes >= MIN_VOTES and btc_confirm
+
+            # Cooldown check
+            in_cooldown = (self.bar_count - self.exit_bar.get(symbol, -999)) < COOLDOWN_BARS
 
             vol_scale = min(2.0, max(0.3, TARGET_VOL / realized_vol))
             weight = SYMBOL_WEIGHTS.get(symbol, 0.33)
@@ -184,17 +209,18 @@ class Strategy:
             target = current_pos
 
             if current_pos == 0:
-                funding_mult = 1.0
-                if bullish:
-                    if avg_funding < 0:
-                        funding_mult = 1.0 + FUNDING_BOOST
-                    target = size * funding_mult
-                    self.pyramided[symbol] = False
-                elif bearish:
-                    if avg_funding > 0:
-                        funding_mult = 1.0 + FUNDING_BOOST
-                    target = -size * funding_mult
-                    self.pyramided[symbol] = False
+                if not in_cooldown:
+                    funding_mult = 1.0
+                    if bullish:
+                        if avg_funding < 0:
+                            funding_mult = 1.0 + FUNDING_BOOST
+                        target = size * funding_mult
+                        self.pyramided[symbol] = False
+                    elif bearish:
+                        if avg_funding > 0:
+                            funding_mult = 1.0 + FUNDING_BOOST
+                        target = -size * funding_mult
+                        self.pyramided[symbol] = False
             else:
                 if symbol in self.entry_prices and not self.pyramided.get(symbol, True):
                     entry = self.entry_prices[symbol]
@@ -227,7 +253,6 @@ class Strategy:
                     if mid > stop:
                         target = 0.0
 
-                # Take profit
                 if symbol in self.entry_prices:
                     entry = self.entry_prices[symbol]
                     pnl = (mid - entry) / entry
@@ -236,15 +261,15 @@ class Strategy:
                     if pnl > TAKE_PROFIT_PCT:
                         target = 0.0
 
-                # Mean reversion exit: RSI extreme in our direction
                 if current_pos > 0 and rsi > RSI_OVERBOUGHT:
                     target = 0.0
                 elif current_pos < 0 and rsi < RSI_OVERSOLD:
                     target = 0.0
 
-                if current_pos > 0 and bearish:
+                # Only flip with cooldown respected
+                if current_pos > 0 and bearish and not in_cooldown:
                     target = -size
-                elif current_pos < 0 and bullish:
+                elif current_pos < 0 and bullish and not in_cooldown:
                     target = size
 
             if abs(target - current_pos) > 1.0:
@@ -258,6 +283,7 @@ class Strategy:
                     self.peak_prices.pop(symbol, None)
                     self.atr_at_entry.pop(symbol, None)
                     self.pyramided.pop(symbol, None)
+                    self.exit_bar[symbol] = self.bar_count
                 elif (target > 0 and current_pos < 0) or (target < 0 and current_pos > 0):
                     self.entry_prices[symbol] = mid
                     self.peak_prices[symbol] = mid
