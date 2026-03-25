@@ -17,7 +17,7 @@ SHORT_WINDOW = 6
 MED_WINDOW = 12
 MED2_WINDOW = 24
 LONG_WINDOW = 36
-EMA_FAST = 10
+EMA_FAST = 9
 EMA_SLOW = 22
 RSI_PERIOD = 8
 RSI_BULL = 50
@@ -172,8 +172,8 @@ class Strategy:
 
             realized_vol = self._calc_vol(closes, VOL_LOOKBACK)
             vol_ratio = realized_vol / TARGET_VOL
-            dyn_threshold = BASE_THRESHOLD * (0.5 + vol_ratio * 0.5)
-            dyn_threshold = max(0.006, min(0.025, dyn_threshold))
+            dyn_threshold = BASE_THRESHOLD * (0.4 + vol_ratio * 0.6)
+            dyn_threshold = max(0.005, min(0.020, dyn_threshold))
 
             ret_vshort = (closes[-1] - closes[-SHORT_WINDOW]) / closes[-SHORT_WINDOW]
             ret_short = (closes[-1] - closes[-MED_WINDOW]) / closes[-MED_WINDOW]
