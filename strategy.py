@@ -29,7 +29,7 @@ MACD_FAST = 12
 MACD_SLOW = 26
 MACD_SIGNAL = 9
 
-BB_PERIOD = 15
+BB_PERIOD = 10
 
 FUNDING_LOOKBACK = 24
 FUNDING_BOOST = 0.0
@@ -180,8 +180,8 @@ class Strategy:
             ret_med = (closes[-1] - closes[-MED2_WINDOW]) / closes[-MED2_WINDOW]
             ret_long = (closes[-1] - closes[-LONG_WINDOW]) / closes[-LONG_WINDOW]
 
-            mom_bull = ret_short > dyn_threshold and ret_med > dyn_threshold * 0.8 and ret_long > 0
-            mom_bear = ret_short < -dyn_threshold and ret_med < -dyn_threshold * 0.8 and ret_long < 0
+            mom_bull = ret_short > dyn_threshold
+            mom_bear = ret_short < -dyn_threshold
             vshort_bull = ret_vshort > dyn_threshold * 0.5
             vshort_bear = ret_vshort < -dyn_threshold * 0.5
 
