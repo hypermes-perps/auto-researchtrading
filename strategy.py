@@ -11,7 +11,7 @@ import numpy as np
 from prepare import Signal, PortfolioState, BarData
 
 ACTIVE_SYMBOLS = ["BTC", "ETH", "SOL"]
-SYMBOL_WEIGHTS = {"BTC": 0.40, "ETH": 0.35, "SOL": 0.25}
+SYMBOL_WEIGHTS = {"BTC": 0.33, "ETH": 0.33, "SOL": 0.33}
 
 SHORT_WINDOW = 6
 MED_WINDOW = 12
@@ -29,7 +29,7 @@ MACD_FAST = 12
 MACD_SLOW = 26
 MACD_SIGNAL = 9
 
-BB_PERIOD = 20
+BB_PERIOD = 15
 
 FUNDING_LOOKBACK = 24
 FUNDING_BOOST = 0.0
@@ -50,7 +50,7 @@ HIGH_CORR_THRESHOLD = 99.0
 DD_REDUCE_THRESHOLD = 99.0
 DD_REDUCE_SCALE = 0.5
 
-COOLDOWN_BARS = 6
+COOLDOWN_BARS = 3
 MIN_VOTES = 4  # out of 6 now
 
 def ema(values, span):
