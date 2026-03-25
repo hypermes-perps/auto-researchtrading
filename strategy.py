@@ -16,9 +16,9 @@ SYMBOL_WEIGHTS = {"BTC": 0.33, "ETH": 0.33, "SOL": 0.33}
 SHORT_WINDOW = 6
 MED_WINDOW = 12
 MED2_WINDOW = 24
-LONG_WINDOW = 48
-EMA_FAST = 12
-EMA_SLOW = 26
+LONG_WINDOW = 36
+EMA_FAST = 10
+EMA_SLOW = 22
 RSI_PERIOD = 8
 RSI_BULL = 50
 RSI_BEAR = 50
@@ -34,7 +34,7 @@ BB_PERIOD = 8
 FUNDING_LOOKBACK = 24
 FUNDING_BOOST = 0.0
 BASE_POSITION_PCT = 0.08
-VOL_LOOKBACK = 48
+VOL_LOOKBACK = 36
 TARGET_VOL = 0.015
 ATR_LOOKBACK = 24
 ATR_STOP_MULT = 5.5
@@ -200,7 +200,7 @@ class Strategy:
 
             # BB width: low percentile = compression = pending breakout
             bb_pctile = self._calc_bb_width_pctile(closes, BB_PERIOD)
-            bb_compressed = bb_pctile < 85  # Below 40th percentile = compressed
+            bb_compressed = bb_pctile < 80  # Below 40th percentile = compressed
 
             bull_votes = sum([mom_bull, vshort_bull, ema_bull, rsi_bull, macd_bull, bb_compressed])
             bear_votes = sum([mom_bear, vshort_bear, ema_bear, rsi_bear, macd_bear, bb_compressed])
