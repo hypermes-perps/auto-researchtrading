@@ -38,7 +38,7 @@ VOL_LOOKBACK = 48
 TARGET_VOL = 0.015
 ATR_LOOKBACK = 24
 ATR_STOP_MULT = 5.5
-TAKE_PROFIT_PCT = 0.08
+TAKE_PROFIT_PCT = 99.0
 BASE_THRESHOLD = 0.012
 BTC_OPPOSE_THRESHOLD = -99.0
 
@@ -47,7 +47,7 @@ PYRAMID_SIZE = 0.0
 CORR_LOOKBACK = 72
 HIGH_CORR_THRESHOLD = 99.0
 
-DD_REDUCE_THRESHOLD = 0.04
+DD_REDUCE_THRESHOLD = 99.0
 DD_REDUCE_SCALE = 0.5
 
 COOLDOWN_BARS = 6
@@ -217,12 +217,12 @@ class Strategy:
 
             in_cooldown = (self.bar_count - self.exit_bar.get(symbol, -999)) < COOLDOWN_BARS
 
-            vol_scale = min(2.0, max(0.3, TARGET_VOL / realized_vol))
+            vol_scale = 1.0
             weight = SYMBOL_WEIGHTS.get(symbol, 0.33)
             if high_corr and symbol == "SOL":
                 weight *= 0.5
             mom_strength = abs(ret_short) / dyn_threshold
-            strength_scale = min(1.5, max(0.7, mom_strength * 0.5 + 0.5))
+            strength_scale = 1.0
             size = equity * BASE_POSITION_PCT * weight * vol_scale * strength_scale * dd_scale
 
             funding_rates = bd.history["funding_rate"].values[-FUNDING_LOOKBACK:]
