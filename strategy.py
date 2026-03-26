@@ -18,7 +18,7 @@ MED_WINDOW = 12
 MED2_WINDOW = 24
 LONG_WINDOW = 36
 EMA_FAST = 7
-EMA_SLOW = 24
+EMA_SLOW = 26
 RSI_PERIOD = 8
 RSI_BULL = 50
 RSI_BEAR = 50
@@ -26,7 +26,7 @@ RSI_OVERBOUGHT = 70
 RSI_OVERSOLD = 30
 
 MACD_FAST = 12
-MACD_SLOW = 26
+MACD_SLOW = 22
 MACD_SIGNAL = 9
 
 BB_PERIOD = 8
@@ -172,7 +172,7 @@ class Strategy:
 
             realized_vol = self._calc_vol(closes, VOL_LOOKBACK)
             vol_ratio = realized_vol / TARGET_VOL
-            dyn_threshold = BASE_THRESHOLD * (0.4 + vol_ratio * 0.6)
+            dyn_threshold = BASE_THRESHOLD * (0.3 + vol_ratio * 0.7)
             dyn_threshold = max(0.005, min(0.020, dyn_threshold))
 
             ret_vshort = (closes[-1] - closes[-SHORT_WINDOW]) / closes[-SHORT_WINDOW]
@@ -182,8 +182,8 @@ class Strategy:
 
             mom_bull = ret_short > dyn_threshold
             mom_bear = ret_short < -dyn_threshold
-            vshort_bull = ret_vshort > dyn_threshold * 0.5
-            vshort_bear = ret_vshort < -dyn_threshold * 0.5
+            vshort_bull = ret_vshort > dyn_threshold * 0.7
+            vshort_bear = ret_vshort < -dyn_threshold * 0.7
 
             ema_fast_arr = ema(closes[-(EMA_SLOW+10):], EMA_FAST)
             ema_slow_arr = ema(closes[-(EMA_SLOW+10):], EMA_SLOW)
