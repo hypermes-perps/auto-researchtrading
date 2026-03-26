@@ -17,8 +17,8 @@ SHORT_WINDOW = 6
 MED_WINDOW = 12
 MED2_WINDOW = 24
 LONG_WINDOW = 36
-EMA_FAST = 9
-EMA_SLOW = 22
+EMA_FAST = 7
+EMA_SLOW = 24
 RSI_PERIOD = 8
 RSI_BULL = 50
 RSI_BEAR = 50
@@ -200,7 +200,7 @@ class Strategy:
 
             # BB width: low percentile = compression = pending breakout
             bb_pctile = self._calc_bb_width_pctile(closes, BB_PERIOD)
-            bb_compressed = bb_pctile < 80  # Below 40th percentile = compressed
+            bb_compressed = bb_pctile < 90  # Below 40th percentile = compressed
 
             bull_votes = sum([mom_bull, vshort_bull, ema_bull, rsi_bull, macd_bull, bb_compressed])
             bear_votes = sum([mom_bear, vshort_bear, ema_bear, rsi_bear, macd_bear, bb_compressed])
