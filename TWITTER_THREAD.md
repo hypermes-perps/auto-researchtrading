@@ -283,9 +283,9 @@ That's exactly what we did — except the student is Claude (an AI), and it ran 
 >
 > 103 experiments. Every keep, every discard, every lesson learned. All generated autonomously.
 >
-> **[github.com/Nunchi-trade/auto-researchtrading](https://github.com/Nunchi-trade/auto-researchtrading)**
+> **[github.com/hypermes-perps/auto-researchtrading](https://github.com/hypermes-perps/auto-researchtrading)**
 >
-> We're [@nunchitrade](https://x.com/nunchitrade). Building autonomous DeFi infrastructure on Hyperliquid.
+> We're [@hypermes_perpstrade](https://x.com/hypermes_perpstrade). Building autonomous DeFi infrastructure on Hyperliquid.
 
 ---
 

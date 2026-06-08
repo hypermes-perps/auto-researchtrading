@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/logo.png" alt="Nunchi" width="480" />
+  <img src="assets/logo.png" alt="Hypermes" width="480" />
 </p>
 
 <h3 align="center">Autonomous Trading Strategy Research</h3>
@@ -9,11 +9,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Nunchi-trade/agent-cli"><strong>Agent CLI</strong></a> &nbsp;•&nbsp;
-  <a href="https://docs.nunchi.trade"><strong>Docs</strong></a> &nbsp;•&nbsp;
-  <a href="https://research.nunchi.trade"><strong>Research</strong></a> &nbsp;•&nbsp;
-  <a href="https://discord.gg/nunchi"><strong>Discord</strong></a> &nbsp;•&nbsp;
-  <a href="https://x.com/nunchi"><strong>X</strong></a>
+  <a href="https://github.com/hypermes-perps/hypermes-agent"><strong>Agent CLI</strong></a> &nbsp;•&nbsp;
+  <a href="https://docs.hypermes.xyz"><strong>Docs</strong></a> &nbsp;•&nbsp;
+  <a href="https://research.hypermes.xyz"><strong>Research</strong></a> &nbsp;•&nbsp;
+  <a href="https://discord.gg/hypermes"><strong>Discord</strong></a> &nbsp;•&nbsp;
+  <a href="https://x.com/hypermes_perps"><strong>X</strong></a>
 </p>
 
 <p align="center">
@@ -44,7 +44,7 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 ### Setup
 
 ```bash
-git clone https://github.com/Nunchi-trade/auto-researchtrading.git
+git clone https://github.com/hypermes-perps/auto-researchtrading.git
 cd auto-researchtrading
 uv run prepare.py                # Download data (~1 min, cached to ~/.cache/autotrader/data/)
 ```
@@ -301,14 +301,14 @@ Built on [Karpathy's autoresearch](https://github.com/karpathy/autoresearch) pat
 
 ## Links
 
-- **Agent CLI** — [github.com/Nunchi-trade/agent-cli](https://github.com/Nunchi-trade/agent-cli)
-- **Docs** — [docs.nunchi.trade](https://docs.nunchi.trade)
-- **Research** — [research.nunchi.trade](https://research.nunchi.trade)
-- **Discord** — [discord.gg/nunchi](https://discord.gg/nunchi)
-- **X** — [@nunchi](https://x.com/nunchi)
+- **Agent CLI** — [github.com/hypermes-perps/hypermes-agent](https://github.com/hypermes-perps/hypermes-agent)
+- **Docs** — [docs.hypermes.xyz](https://docs.hypermes.xyz)
+- **Research** — [research.hypermes.xyz](https://research.hypermes.xyz)
+- **Discord** — [discord.gg/hypermes](https://discord.gg/hypermes)
+- **X** — [@hypermes_perps](https://x.com/hypermes_perps)
 
 ---
 
 <p align="center">
-  <sub>Built by <a href="https://nunchi.trade">Nunchi</a> • MIT License</sub>
+  <sub>Built by <a href="https://hypermes.xyz">Hypermes</a> • MIT License</sub>
 </p>

@@ -6,9 +6,9 @@
 
 ## The Critique
 
-Three weeks after we open-sourced our [autoresearch trading repo](https://github.com/Nunchi-trade/auto-researchtrading), a quant with a rocket science background read through the code and posted:
+Three weeks after we open-sourced our [autoresearch trading repo](https://github.com/hypermes-perps/auto-researchtrading), a quant with a rocket science background read through the code and posted:
 
-> *"I read through the Nunchi auto-researchtrading repo so you don't have to. While I love seeing projects in Quant finance, I wanted to give a caution message to people jumping into using this repo. Side note, if you use this for trading, I would like to take the other side."*
+> *"I read through the Hypermes auto-researchtrading repo so you don't have to. While I love seeing projects in Quant finance, I wanted to give a caution message to people jumping into using this repo. Side note, if you use this for trading, I would like to take the other side."*
 
 40 likes. 36 bookmarks. The quant community was paying attention.
 
@@ -104,7 +104,7 @@ As unrealized PnL grows, reduce the ATR multiplier to lock in gains. Result: **i
 
 ## Step 5: CFI Perp Backtesting
 
-We went further. Our production infrastructure uses [CFI (Custom Financial Index)](https://github.com/Nunchi-trade/auto-researchtrading) oracles — perpetuals priced by cumulative excess funding indices rather than spot reference prices. What if the strategy doesn't work on CFI-anchored instruments?
+We went further. Our production infrastructure uses [CFI (Custom Financial Index)](https://github.com/hypermes-perps/auto-researchtrading) oracles — perpetuals priced by cumulative excess funding indices rather than spot reference prices. What if the strategy doesn't work on CFI-anchored instruments?
 
 We built a complete CFI data pipeline: compute the CFI v2 index from historical funding rates (I_t = ∫(r_s - k_fixed_hr) ds), generate mark prices modulated by the index, and run the same backtest.
 
@@ -186,6 +186,6 @@ Full adversarial validation:
 - [`prepare_cfi.py`](prepare_cfi.py) — CFI perp data pipeline
 - [`backtest_cfi.py`](backtest_cfi.py) — CFI perp backtest runner
 
-**[github.com/Nunchi-trade/auto-researchtrading](https://github.com/Nunchi-trade/auto-researchtrading)**
+**[github.com/hypermes-perps/auto-researchtrading](https://github.com/hypermes-perps/auto-researchtrading)**
 
-We're [@nunchitrade](https://x.com/nunchitrade). Building autonomous DeFi infrastructure on Hyperliquid.
+We're [@hypermes_perpstrade](https://x.com/hypermes_perpstrade). Building autonomous DeFi infrastructure on Hyperliquid.

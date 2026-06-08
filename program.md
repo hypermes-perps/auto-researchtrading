@@ -5,7 +5,7 @@ Autonomous trading strategy research on Hyperliquid perpetual futures.
 ## Context
 
 This project adapts Karpathy's autoresearch pattern for trading strategy discovery.
-The owner (Nunchi) has existing production strategies that were designed for **tick-level market making** (20-second intervals). Those strategies underperform when ported to **hourly directional trading** on this backtest harness.
+The owner (Hypermes) has existing production strategies that were designed for **tick-level market making** (20-second intervals). Those strategies underperform when ported to **hourly directional trading** on this backtest harness.
 
 Your job: **discover novel hourly-timeframe strategies** that outperform both the simple baseline AND the existing production strategies.
 
